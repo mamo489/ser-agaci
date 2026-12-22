@@ -244,6 +244,8 @@ body{padding-bottom:60px}
     <input id="e-creator" maxlength="30">
     <label for="e-captive">Esir kalan karakter</label>
     <select id="e-captive"><option value="erkek">Erkek</option><option value="kiz">Kız</option></select>
+    <label for="e-lang">Oyunun dili (oyuncunun gördüğü yazılar)</label>
+    <select id="e-lang"><option value="tr">Türkçe</option><option value="en">English</option></select>
     <label for="e-win">Esiri kurtarmak için gereken doğru sayısı (boş: çoğu, yani yarıdan fazlası)</label>
     <input id="e-win" type="number" min="1" inputmode="numeric">
   </div>
@@ -360,15 +362,15 @@ function chibi(kind, mood){
 function iconKind(name){
   const n = name.toLocaleLowerCase("tr");
   if (/birkin/.test(n)) return "birkin";
-  if (/parf|edp|allure|koku/.test(n)) return "perfume";
-  if (/çanta|canta/.test(n)) return "bag";
-  if (/mercedes|g ?63|araba|oyuncak/.test(n)) return "car";
-  if (/taç|tac/.test(n)) return "tiara";
-  if (/kolye|zümrüt|zumrut/.test(n)) return "necklace";
-  if (/çiçek|cicek|buket|gül/.test(n)) return "flower";
-  if (/ayı|ayi|pelüş|pelus/.test(n)) return "bear";
-  if (/çikolata|cikolata/.test(n)) return "choc";
-  if (/kupa|bardak/.test(n)) return "mug";
+  if (/parf|edp|allure|koku|perfume/.test(n)) return "perfume";
+  if (/çanta|canta|\bbag/.test(n)) return "bag";
+  if (/mercedes|g ?63|araba|oyuncak|\bcar\b/.test(n)) return "car";
+  if (/taç|tac|tiara|crown/.test(n)) return "tiara";
+  if (/kolye|zümrüt|zumrut|necklace|emerald/.test(n)) return "necklace";
+  if (/çiçek|cicek|buket|gül|flower|bouquet/.test(n)) return "flower";
+  if (/ayı|ayi|pelüş|pelus|teddy|bear/.test(n)) return "bear";
+  if (/çikolata|cikolata|chocolate/.test(n)) return "choc";
+  if (/kupa|bardak|\bmug/.test(n)) return "mug";
   return "box";
 }
 const ICONS = {
@@ -385,6 +387,18 @@ const ICONS = {
   box:`<rect x="7" y="16" width="26" height="18" rx="2" fill="#d0473c"/><rect x="5" y="12" width="30" height="6" rx="2" fill="#b83a30"/><rect x="18" y="12" width="4" height="22" fill="#e7bd52"/><path d="M20 12 C14 4 9 9 20 12 C31 9 26 4 20 12" fill="none" stroke="#e7bd52" stroke-width="2"/>`
 };
 const icon = (name, x, y, s, cls) => `<svg ${cls?`class="${cls}"`:""} x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${ICONS[iconKind(name)]}</svg>`;
+const EN = () => quiz.lang === "en";
+const L = (tr, en) => EN() ? en : tr;
+function applyLang(){
+  document.documentElement.lang = EN() ? "en" : "tr";
+  document.title = L("Şer ağacı", "The Wicked Tree");
+  document.querySelector("#intro h1").textContent = L("Şer ağacı", "The Wicked Tree");
+  $("pname").placeholder = L("Adını yaz", "Your name"); $("pname").setAttribute("aria-label", L("Adın", "Your name"));
+  $("start").textContent = L("Başla", "Start");
+  document.querySelector("#end h3").textContent = L("Kazandığın hediyeler", "Your gifts");
+  $("again").textContent = L("Yeniden oyna", "Play again");
+  $("mkown").textContent = L("Kendi sorularını hazırla, linkini oluştur", "Make your own quiz and get a link");
+}
 function giftFor(i){
   const g = quiz.gifts.length ? quiz.gifts : DEFAULT.gifts;
   return g[i % g.length];
@@ -454,7 +468,7 @@ function scene(opts){
     <path d="${opts.freed ? "M188 96 Q200 88 212 96" : "M188 92 Q200 100 212 92"}" stroke="#1b3d24" stroke-width="3" fill="none" stroke-linecap="round"/>
     ${lights.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join("")}
     ${slots}
-  </svg>`, "", `Kökleriyle hediye kutularını ve ${quiz.creator} adlı esiri tutan ağaç`);
+  </svg>`, "", L(`Kökleriyle hediye kutularını ve ${quiz.creator} adlı esiri tutan ağaç`, `The tree holding the gift boxes and ${quiz.creator} in its roots`));
 }
 
 /* ---------- screens ---------- */
@@ -465,25 +479,27 @@ function show(name){
 }
 function renderIntro(){
   $("scene0").innerHTML = scene({res: [], cur: -1});
-  $("story").textContent = `Şer ağacı, ${quiz.creator}'i ve hediyeleri kökleriyle yakaladı. Doğru bildiğin her soruda bir kök kurur ve hediye kurtulur; yanlış bilirsen ağaç o hediyeyi yok eder. Hepsini kurtarabilecek misin?`;
-  $("ch-kiz").innerHTML = asImg(chibi("kiz")) + "<span>Kız</span>";
-  $("ch-erkek").innerHTML = asImg(chibi("erkek")) + "<span>Erkek</span>";
+  applyLang();
+  $("story").textContent = L(`Şer ağacı, ${quiz.creator}'i ve hediyeleri kökleriyle yakaladı. Doğru bildiğin her soruda bir kök kurur ve hediye kurtulur; yanlış bilirsen ağaç o hediyeyi yok eder. Hepsini kurtarabilecek misin?`,
+    `The Wicked Tree has caught ${quiz.creator} and the gifts in its roots. Every right answer dries up a root and frees a gift; get it wrong and the tree destroys that gift. Can you save them all?`);
+  $("ch-kiz").innerHTML = asImg(chibi("kiz")) + `<span>${L("Kız", "Girl")}</span>`;
+  $("ch-erkek").innerHTML = asImg(chibi("erkek")) + `<span>${L("Erkek", "Boy")}</span>`;
   $("ch-kiz").setAttribute("aria-pressed", st.char === "kiz");
   $("ch-erkek").setAttribute("aria-pressed", st.char === "erkek");
-  $("nq").textContent = `${quiz.questions.length} soru, ${quiz.questions.length} hediye`;
-  $("srcnote").textContent = source === "default" ? "Şimdilik örnek sorular gösteriliyor." : "";
+  $("nq").textContent = L(`${quiz.questions.length} soru, ${quiz.questions.length} hediye`, `${quiz.questions.length} questions, ${quiz.questions.length} gifts`);
+  $("srcnote").textContent = source === "default" ? L("Şimdilik örnek sorular gösteriliyor.", "Showing sample questions for now.") : "";
 }
 function renderPlay(){
   const n = quiz.questions.length, i = st.idx, q = quiz.questions[i];
   $("scene1").innerHTML = scene({res: st.res, cur: i});
   $("hudchar").innerHTML = asImg(chibi(st.char), "player");
   $("hudname").textContent = st.name;
-  $("hudq").textContent = `Soru ${i + 1}/${n}`;
-  $("hudsave").textContent = `· Kurtarılan: ${st.res.filter(Boolean).length}`;
+  $("hudq").textContent = L(`Soru ${i + 1}/${n}`, `Question ${i + 1}/${n}`);
+  $("hudsave").textContent = L(`· Kurtarılan: ${st.res.filter(Boolean).length}`, `· Saved: ${st.res.filter(Boolean).length}`);
   $("prog").style.width = (100 * i / n) + "%";
   $("qtext").textContent = q.q;
   $("opts").innerHTML = q.o.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("");
-  $("msg").textContent = "Bu kökte bir hediye saklı. Doğru bil, kurtar!";
+  $("msg").textContent = L("Bu kökte bir hediye saklı. Doğru bil, kurtar!", "A gift is hidden in this root. Answer right to save it!");
   $("wonic").innerHTML = "";
   $("next").classList.add("hide");
 }
@@ -501,15 +517,15 @@ function answer(k){
   $("hudchar").innerHTML = asImg(chibi(st.char, ok ? "" : "sad"), "player " + (ok ? "joy" : "sad"));
   sfx(ok);
   const g = giftFor(i);
-  $("msg").textContent = ok ? "Doğru! Kök kurudu." : `Ah! Şer ağacı ${g} hediyesini yok etti.`;
+  $("msg").textContent = ok ? L("Doğru! Kök kurudu.", "Correct! The root dried up.") : L(`Ah! Şer ağacı ${g} hediyesini yok etti.`, `Oh no! The Wicked Tree destroyed the ${g}.`);
   if (ok){
     $("wonic").innerHTML = iconImg(g);
-    $("msg").innerHTML = `Doğru! <b>${esc(g)}</b> artık senin!`;
+    $("msg").innerHTML = L(`Doğru! <b>${esc(g)}</b> artık senin!`, `Correct! The <b>${esc(g)}</b> is yours now!`);
   }
-  $("hudsave").textContent = `· Kurtarılan: ${st.res.filter(Boolean).length}`;
+  $("hudsave").textContent = L(`· Kurtarılan: ${st.res.filter(Boolean).length}`, `· Saved: ${st.res.filter(Boolean).length}`);
   $("prog").style.width = (100 * (i + 1) / quiz.questions.length) + "%";
   const last = i === quiz.questions.length - 1;
-  $("next").textContent = last ? "Sonuç" : "Devam";
+  $("next").textContent = last ? L("Sonuç", "Results") : L("Devam", "Next");
   $("next").classList.remove("hide");
   $("next").focus();
 }
@@ -517,17 +533,17 @@ function need(){ const n = quiz.questions.length; return Math.min(n, quiz.win > 
 function renderEnd(){
   const n = quiz.questions.length, k = st.res.filter(Boolean).length, freed = k >= need();
   $("scene2").innerHTML = scene({res: st.res, cur: -1, freed});
-  $("endtitle").textContent = freed ? `Başardın ${st.name}! ${quiz.creator} kurtuldu.` : `${quiz.creator} hâlâ ağaçta...`;
+  $("endtitle").textContent = freed ? L(`Başardın ${st.name}! ${quiz.creator} kurtuldu.`, `You did it, ${st.name}! ${quiz.creator} is free.`) : L(`${quiz.creator} hâlâ ağaçta...`, `${quiz.creator} is still in the tree...`);
   $("endtext").textContent = freed
-    ? `${n} sorudan ${k} tanesini bildin ve ${k} hediyeyi ağacın köklerinden kurtardın. Şer ağacının gücü tükendi.`
-    : `${n} sorudan ${k} tanesini bildin. ${quiz.creator} için en az ${need()} doğru gerekiyor. Bir daha dene!`;
+    ? L(`${n} sorudan ${k} tanesini bildin ve ${k} hediyeyi ağacın köklerinden kurtardın. Şer ağacının gücü tükendi.`, `You got ${k} of ${n} right and freed ${k} gifts from the roots. The Wicked Tree has lost its power.`)
+    : L(`${n} sorudan ${k} tanesini bildin. ${quiz.creator} için en az ${need()} doğru gerekiyor. Bir daha dene!`, `You got ${k} of ${n} right. ${quiz.creator} needs at least ${need()} correct answers. Try again!`);
   $("duo").innerHTML = freed ? asImg(chibi(st.char)) + asImg(chibi(quiz.captive)) : asImg(chibi(st.char, "sad"));
   $("duo").classList.toggle("hug", freed);
   if (freed) setTimeout(confetti, 700);
   renderExtra(k, n);
   $("giftlist").innerHTML = quiz.questions.map((_, i) => {
     const g = giftFor(i);
-    return `<div class="g ${st.res[i] ? "" : "off"}">${iconImg(g)}${esc(g)}<div class="small mut">${st.res[i] ? "Kurtarıldı" : "Yok oldu"}</div></div>`;
+    return `<div class="g ${st.res[i] ? "" : "off"}">${iconImg(g)}${esc(g)}<div class="small mut">${st.res[i] ? L("Kurtarıldı", "Saved") : L("Yok oldu", "Destroyed")}</div></div>`;
   }).join("");
 }
 function songCount(k, n){
@@ -541,8 +557,8 @@ function songHtml(line, n2){
   const ok = link && /^https:\/\//i.test(link);
   const sp = ok && link.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
   const d = `style="animation-delay:${n2 * .25}s"`;
-  if (sp) return `<div ${d}>${title ? esc(title) : ""}<iframe class="spot" title="${esc(title || "Şarkı " + (n2 + 1))}" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>`;
-  return `<div ${d}>${esc(title || "Şarkı " + (n2 + 1))}${ok ? ` · <a href="${esc(link)}" target="_blank" rel="noopener">Dinle</a>` : ""}</div>`;
+  if (sp) return `<div ${d}>${title ? esc(title) : ""}<iframe class="spot" title="${esc(title || L("Şarkı ", "Song ") + (n2 + 1))}" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>`;
+  return `<div ${d}>${esc(title || L("Şarkı ", "Song ") + (n2 + 1))}${ok ? ` · <a href="${esc(link)}" target="_blank" rel="noopener">${L("Dinle", "Listen")}</a>` : ""}</div>`;
 }
 function renderExtra(k, n){
   const songs = quiz.songs.filter(x => x.trim());
@@ -555,12 +571,12 @@ function renderExtra(k, n){
     for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     st.picked = pool.slice(0, c);
   }
-  box.innerHTML = `<div class="closed"><h3>${esc(quiz.creator)}'in sana ekstra bir hediyesi var!</h3>
+  box.innerHTML = `<div class="closed"><h3>${L(`${esc(quiz.creator)}'in sana ekstra bir hediyesi var!`, `${esc(quiz.creator)} has an extra gift for you!`)}</h3>
     ${iconImg("kutu", "big")}
-    <button type="button" id="openx">Hediyeyi aç</button></div>`;
+    <button type="button" id="openx">${L("Hediyeyi aç", "Open the gift")}</button></div>`;
   $("openx").addEventListener("click", () => {
     sfx(true);
-    box.innerHTML = `<h3>${c > 1 ? `${c} şarkı kazandın` : "Bir şarkı kazandın"}</h3><div class="small">${esc(quiz.creator)} bu ${c > 1 ? "şarkıları" : "şarkıyı"} senin için seçti.</div>
+    box.innerHTML = `<h3>${EN() ? (c > 1 ? `You won ${c} songs` : "You won a song") : (c > 1 ? `${c} şarkı kazandın` : "Bir şarkı kazandın")}</h3><div class="small">${EN() ? `${esc(quiz.creator)} picked ${c > 1 ? "these songs" : "this song"} for you.` : `${esc(quiz.creator)} bu ${c > 1 ? "şarkıları" : "şarkıyı"} senin için seçti.`}</div>
       <div class="songs">${st.picked.map((i, n2) => songHtml(songs[i], n2)).join("")}</div>`;
   });
 }
@@ -632,7 +648,7 @@ const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l
 function setMusBtn(){
   const on = !!(mAudio || mGain);
   $("mus").innerHTML = SPK + (on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#f4ecd8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="#f4ecd8" stroke-width="2" stroke-linecap="round"/></svg>');
-  $("mus").setAttribute("aria-label", on ? "Müziği kapat" : "Müziği aç");
+  $("mus").setAttribute("aria-label", on ? L("Müziği kapat", "Music off") : L("Müziği aç", "Music on"));
   $("mus").setAttribute("aria-pressed", on);
 }
 $("mus").addEventListener("click", () => { musicOn = !(mAudio || mGain); musicOn ? musicStart() : musicStop(); });
@@ -681,7 +697,7 @@ addEventListener("resize", () => { fit(snowC); fit(confC); });
 if (!still) requestAnimationFrame(frame);
 
 function startGame(){
-  st.name = $("pname").value.trim() || (st.char === "kiz" ? "Kahraman" : "Kahraman");
+  st.name = $("pname").value.trim() || L("Kahraman", "Hero");
   st.idx = 0; st.res = []; st.picked = null;
   show("play"); renderPlay();
   $("mus").classList.remove("hide");
@@ -694,6 +710,7 @@ function edRender(){
   mstat();
   $("e-creator").value = draft.creator;
   $("e-captive").value = draft.captive;
+  $("e-lang").value = draft.lang || "tr";
   $("e-win").value = draft.win || "";
   $("e-gifts").value = draft.gifts.join("\n");
   $("e-songs").value = draft.songs.join("\n");
@@ -712,6 +729,7 @@ function edQs(){
 function edCollect(){
   draft.creator = $("e-creator").value.trim() || "Ben";
   draft.captive = $("e-captive").value;
+  draft.lang = $("e-lang").value === "en" ? "en" : "tr";
   draft.win = parseInt($("e-win").value, 10) || 0;
   draft.gifts = $("e-gifts").value.split("\n").map(s => s.trim()).filter(Boolean);
   draft.songs = $("e-songs").value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -763,6 +781,7 @@ function normalize(d){
   if (typeof d.music === "string" && d.music.startsWith("data:audio")) out.music = d.music;
   if (typeof d.creator === "string") out.creator = d.creator;
   if (d.captive === "kiz" || d.captive === "erkek") out.captive = d.captive;
+  out.lang = d.lang === "en" ? "en" : "tr";
   out.win = +d.win || 0;
   if (Array.isArray(d.questions) && d.questions.length) out.questions = d.questions.map(q => ({q: String(q.q || ""), o: [0,1,2,3].map(k => String((q.o || [])[k] || "")), a: [0,1,2,3].includes(q.a) ? q.a : 0}));
   if (Array.isArray(d.gifts) && d.gifts.length) out.gifts = d.gifts.map(String);
@@ -808,7 +827,7 @@ $("e-add").addEventListener("click", () => {
   draft.questions.push({q: "", o: ["", "", "", ""], a: 0}); edDirty = true; lsSave(draft); edQs();
   const t = $("q" + (draft.questions.length - 1)); if (t) t.focus();
 });
-for (const id of ["e-creator","e-captive","e-win","e-gifts","e-songs"]) $(id).addEventListener("input", () => { edDirty = true; edCollect(); lsSave(draft); });
+for (const id of ["e-creator","e-captive","e-lang","e-win","e-gifts","e-songs"]) $(id).addEventListener("input", () => { edDirty = true; edCollect(); lsSave(draft); });
 $("e-gifts").addEventListener("change", edQs);
 $("e-save").addEventListener("click", exportFile);
 $("e-try").addEventListener("click", () => {
