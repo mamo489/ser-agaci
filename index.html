@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="theme-color" content="#173a29">
+<meta name="darkreader-lock">
+<title>Şer ağacı</title>
+<meta name="claude:search" content="Şer ağacı: yılbaşı temalı, dört şıklı bir soru oyunu. Oyuncu chibi kız ya da erkek karakter seçip adını yazar, her doğru cevapta ağacın bir kökünü kurutup hediye kutusunu kurtarır, yanlışta ağaç kutuyu yok eder. Sonunda ağaçta esir kalan kişiyi kurtarır ve hediye olarak bir şarkı önerisi kazanır. Yeşil ve kahverengi tonlarda, sade, mobil uyumlu bir quiz oyunu; soruları hazırlayan kişi için düzenleme ekranı içerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#173a29;--bg2:#1f4a34;--panel:#25563c;--leaf:#4f8a4a;--moss:#8fb86a;--wood:#6b4428;--wood2:#8a5a36;--ink:#f4ecd8;--mut:#c9d8bf;--red:#d0473c;--gold:#e7bd52;--dry:#cbb892}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,50px);font-weight:800}
+h2{font-size:clamp(24px,5vw,32px)}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:800;color:var(--ink);background:var(--wood)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:#2b1b0e;font-size:18px;padding:12px 26px}
+button.ghost{background:transparent;border:2px solid var(--moss);color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:2px solid #3d6e50;background:#12301f;color:var(--ink)}
+textarea{resize:vertical}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.scene{background:linear-gradient(#1d4a33,#173a29 70%);border-radius:22px;overflow:hidden;box-shadow:0 8px 30px #0006}
+.hide{display:none!important}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+/* intro */
+#intro .lead{font-size:18px;margin:10px 0 18px}
+.chars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.char{background:var(--panel);border:3px solid transparent;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:18px}
+.char img{width:100px;height:140px}
+.char[aria-pressed=true]{border-color:var(--gold);background:#2d6446}
+/* play */
+.hud{display:flex;align-items:center;gap:10px;margin:12px 0}
+.hud img{width:64px;height:90px;flex:none}
+.player{transform-origin:50% 100%}
+.player.joy{animation:joy .9s ease-out}
+.player.sad{animation:shake .6s}
+@keyframes joy{0%{transform:none}20%{transform:translateY(0) scale(1.08,.9)}45%{transform:translateY(-22px) rotate(-6deg)}65%{transform:translateY(0) scale(1.05,.95)}80%{transform:translateY(-8px) rotate(5deg)}100%{transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.won{display:flex;align-items:center;gap:12px;background:#163723;border-radius:16px;padding:10px 14px;margin-top:12px;animation:pop .5s ease-out}
+.won svg{width:64px;height:64px;flex:none}
+.won b{font-family:"Baloo 2";font-size:22px;display:block;line-height:1.1}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+.extra{background:var(--gold);color:#2b1b0e;border-radius:20px;padding:18px;margin:16px 0;text-align:center}
+.extra h3{font-size:24px;margin:0 0 8px}
+.extra img.big{width:110px;height:110px;display:block;margin:6px auto;cursor:pointer}
+.extra .closed img.big{animation:pulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.extra button{background:var(--wood);color:var(--ink)}
+.songs{display:grid;gap:8px;margin-top:10px;text-align:start}
+.songs div{background:#fff6;border-radius:12px;padding:10px 12px;font-weight:800;animation:pop .5s ease-out both}
+.songs a{color:#2b1b0e}
+.hud b{font-family:"Baloo 2";font-size:20px}
+.bar{flex:1;height:10px;background:#0f2a1b;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--moss);width:0;transition:width .4s}
+.qcard{background:var(--panel);border-radius:20px;padding:18px}
+.qtext{font-size:20px;font-weight:800;margin:0 0 14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{background:#163723;border:2px solid #3d6e50;text-align:start;font-weight:700;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.opt span.l{flex:none;width:30px;height:30px;border-radius:50%;background:var(--wood);display:grid;place-items:center;font-family:"Baloo 2"}
+.opt:not(:disabled):hover{border-color:var(--moss)}
+.opt.ok{background:#3f7a3a;border-color:#a7d77c}
+.opt.no{background:#6e2b25;border-color:#e07a6f}
+.msg{min-height:28px;margin:12px 0 0;font-weight:800}
+/* svg anim */
+.box,.gift,.lid,.captive,.player{transform-box:fill-box;transform-origin:50% 100%}
+.root{fill:none;stroke:var(--wood);stroke-linecap:round;transition:stroke .6s,opacity .6s}
+.root.dry{stroke:var(--dry);stroke-dasharray:3 5;opacity:.55}
+.root.tight{stroke:#3b2414}
+.strap{fill:none;stroke:#5a3920;stroke-linecap:round;transition:opacity .5s}
+.dry+.strap,.slot.saved .strap{opacity:0}
+.slot.cur .box{animation:pulse 1.1s ease-in-out infinite}
+.slot.saved .lid{transform:translateY(-35%) rotate(-18deg);transition:transform .5s}
+.gift{opacity:0;transform:scale(.3);transition:opacity .5s .2s,transform .5s .2s}
+.slot.saved .gift{opacity:1;transform:scale(1)}
+.slot.lost .box{animation:crush .9s forwards}
+.slot.lost .dust{opacity:1}
+.dust{opacity:0;transition:opacity .6s .6s}
+.bars path{transition:opacity .8s}
+.freed .bars path{opacity:0}
+.freed .captive{animation:hop .6s 2}
+.player.hop{animation:hop .5s}
+@keyframes pulse{50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes crush{30%{transform:translateX(-2px) scaleY(.85)}60%{transform:translateX(2px) scaleY(.6)}100%{transform:scaleY(.05);opacity:0}}
+@keyframes hop{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* end */
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
+.g{background:var(--panel);border-radius:16px;padding:10px;text-align:center;font-weight:700;font-size:14px}
+.g img{width:60px;height:60px;display:block;margin:0 auto 4px}
+.g.off{opacity:.35;filter:grayscale(1)}
+.song{background:var(--gold);color:#2b1b0e;border-radius:20px;padding:18px;margin:16px 0}
+.song h3{font-size:26px;margin:4px 0}
+.song a{color:#2b1b0e;font-weight:800}
+.duo{display:flex;justify-content:center;gap:8px}
+.duo img{width:120px;height:168px}
+/* editor */
+.ed{background:var(--panel);border-radius:18px;padding:16px;margin:12px 0}
+.ed label{display:block;font-weight:800;margin:10px 0 4px}
+.q{background:#163723;border-radius:14px;padding:12px;margin:10px 0}
+.q .oi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.q .oi input[type=radio]{width:24px;height:24px;accent-color:var(--gold)}
+.q .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q .tools button{min-height:40px;padding:6px 12px;font-size:14px}
+.litem{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#163723;border-radius:12px;padding:10px 12px;margin:8px 0}
+.litem b{flex:1 1 160px}
+.litem button{min-height:40px;padding:6px 12px;font-size:14px}
+.note{background:#0f2a1b;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+
+/* ---- one-screen layout ---- */
+.wrap{max-width:1240px;padding:12px}
+.scene{background:none;box-shadow:none;border-radius:0;display:grid;place-items:center;min-height:0}
+.scene{container-type:size}
+.scene>img{display:block;aspect-ratio:400/320;width:min(100cqw,125cqh);height:auto;border-radius:22px;box-shadow:0 8px 30px #0006}
+.screen{display:grid;gap:12px}
+#intro,#play{height:calc(100dvh - 84px);grid-template-rows:minmax(0,1fr) auto}
+#end .scene{height:34dvh}
+.side{min-height:0}
+#intro h1{font-size:clamp(30px,6vw,46px)}
+#intro .lead{font-size:16px;margin:6px 0 10px}
+.chars{margin:8px 0}
+.char{padding:6px;flex-direction:row;justify-content:center;gap:8px;font-weight:800}
+.char img{width:56px;height:78px}
+.nm{flex-wrap:nowrap}.nm input{flex:1}
+#nq{margin:6px 0 0}
+.hud{margin:0 0 8px}
+.hud img{width:50px;height:70px}
+.qcard{padding:14px}
+.qtext{font-size:clamp(17px,2.4vw,21px);margin:0 0 10px}
+.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{padding:8px 10px;min-height:48px}
+.opt span.l{width:26px;height:26px}
+.fb{display:flex;align-items:center;gap:10px;margin-top:10px;min-height:48px}
+.fb .msg{flex:1;margin:0;min-height:0}
+.fb #next{flex:none;padding:10px 18px;font-size:16px}
+#wonic img{width:44px;height:44px;display:block;animation:pop .5s ease-out}
+#wonic:empty{display:none}
+#end h2{margin-top:4px}
+.duo img{width:90px;height:126px}
+.gifts{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
+.g{padding:8px;font-size:13px}.g img{width:44px;height:44px}
+.spot{width:100%;height:80px;border:0;border-radius:12px;display:block}
+@media(min-width:860px) and (min-aspect-ratio:5/4){
+  .screen{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:none!important;align-items:center;gap:24px}
+  #intro,#play,#end{height:calc(100dvh - 84px)}
+  #end .scene{height:100%}
+  #end .side{overflow-y:auto;max-height:100%;padding-right:6px}
+  .scene{height:100%}
+  .hud img{width:64px;height:90px}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .char img{width:80px;height:112px}
+  .char{flex-direction:column}
+}
+@media(max-height:560px) and (min-aspect-ratio:5/4){.chars{display:none}}
+
+#snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#confetti{z-index:6}
+#mus{position:fixed;top:10px;right:10px;z-index:7;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:#0f2a1bcc;border:2px solid var(--moss);display:grid;place-items:center}
+#mus svg{width:24px;height:24px}
+.duo{position:relative}
+.duo.hug img{transform-origin:50% 100%;animation:yay .7s ease-in-out 4}
+.duo.hug img:nth-child(2){animation-delay:.18s}
+@keyframes yay{0%,100%{transform:none}15%{transform:scale(1.08,.9)}45%{transform:translateY(-26px) rotate(-4deg)}75%{transform:translateY(0) scale(1.05,.95)}}
+body{padding-bottom:60px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas><canvas id="confetti" aria-hidden="true"></canvas>
+<button id="mus" type="button" class="hide" aria-label="Müziği kapat" aria-pressed="true"></button>
+<div class="wrap">
+
+<section id="intro" class="screen">
+  <div class="scene" id="scene0"></div>
+  <div class="side">
+    <h1>Şer ağacı</h1>
+    <p class="lead" id="story"></p>
+    <div class="chars">
+      <button class="char" id="ch-kiz" aria-pressed="true" type="button"></button>
+      <button class="char" id="ch-erkek" aria-pressed="false" type="button"></button>
+    </div>
+    <div class="row nm"><input id="pname" maxlength="24" placeholder="Adını yaz" autocomplete="off" aria-label="Adın"><button class="main" id="start" type="button">Başla</button></div>
+    <p class="mut small" id="nq"></p>
+    <p class="mut small" id="srcnote"></p>
+    <p id="backed" class="hide"><a href="#hazirla" style="color:var(--gold);font-weight:800">Önizlemedeyiz. Düzenlemeye dön</a></p>
+  </div>
+</section>
+
+<section id="play" class="screen hide">
+  <div class="scene" id="scene1"></div>
+  <div class="side">
+    <div class="hud"><span id="hudchar"></span><div style="flex:1"><b id="hudname"></b><div class="row small mut"><span id="hudq"></span><span id="hudsave"></span></div><div class="bar"><i id="prog"></i></div></div></div>
+    <div class="qcard">
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+      <div class="fb"><span id="wonic"></span><p class="msg" id="msg" aria-live="polite"></p><button class="main hide" id="next" type="button">Devam</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="screen hide">
+  <div class="scene" id="scene2"></div>
+  <div class="side">
+    <h2 id="endtitle"></h2>
+    <p id="endtext"></p>
+    <div class="duo" id="duo"></div>
+    <h3>Kazandığın hediyeler</h3>
+    <div class="gifts" id="giftlist"></div>
+    <div class="extra" id="extra"></div>
+    <div class="row" style="margin-bottom:20px"><button class="main" id="again" type="button">Yeniden oyna</button></div>
+    <div class="row hide" id="mkbox" style="margin-bottom:20px"><a class="main" id="mkown" href="#yeni" style="display:inline-block;text-decoration:none;padding:12px 18px;border-radius:12px;background:var(--gold);color:#1d140c;font-weight:800">Kendi sorularını hazırla, linkini oluştur</a></div>
+  </div>
+</section>
+
+<section id="edit" class="hide">
+  <h1 style="margin-top:8px">Testi hazırla</h1>
+  <div id="e-auth" class="ed hide">
+    <h3>Giriş yap</h3>
+    <p class="small mut">Oyunlarını kaydetmek ve düzenlemek için Supabase'de açtığın hesapla gir.</p>
+    <label for="a-mail">E-posta</label><input id="a-mail" type="email" autocomplete="username">
+    <label for="a-pass">Şifre</label><input id="a-pass" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button class="main" id="a-go" type="button">Giriş</button><span id="a-stat" class="small" aria-live="polite"></span></div>
+  </div>
+  <div id="e-list" class="ed hide">
+    <div class="row" style="justify-content:space-between"><h3>Oyunlarım</h3><span class="small mut" id="l-who"></span></div>
+    <div id="l-items"></div>
+    <div class="row" style="margin-top:10px"><button class="main" id="l-new" type="button">+ Yeni oyun</button><button class="ghost" id="l-out" type="button">Çıkış yap</button><span id="l-stat" class="small" aria-live="polite"></span></div>
+  </div>
+  <div id="e-form">
+  <p class="mut" id="e-intro">Soruları, şıkları, hediyeleri ve şarkıları buradan düzenle. Bitince <b>Oyun dosyasını indir</b>'e bas: inen dosya, soruların içine gömülü hazır oyundur ve onda bu düzenleme ekranı yoktur. O dosyayı internete koyup linkini gönderirsin.</p>
+  <div class="note">Yazdıkların bu tarayıcıda otomatik saklanır; sayfayı kapatıp açsan da kaybolmaz.</div>
+  <div class="ed">
+    <div id="e-titlebox" class="hide"><label for="e-title">Oyunun adı (sadece senin listende görünür)</label><input id="e-title" maxlength="60" placeholder="Örn. Yılbaşı oyunu"></div>
+    <label for="e-creator">Ağaçta esir kalanın adı (sen)</label>
+    <input id="e-creator" maxlength="30">
+    <label for="e-captive">Esir kalan karakter</label>
+    <select id="e-captive"><option value="erkek">Erkek</option><option value="kiz">Kız</option></select>
+    <label for="e-win">Esiri kurtarmak için gereken doğru sayısı (boş: çoğu, yani yarıdan fazlası)</label>
+    <input id="e-win" type="number" min="1" inputmode="numeric">
+  </div>
+  <h2>Sorular <span class="mut small" id="e-count"></span></h2>
+  <div id="e-qs"></div>
+  <button type="button" id="e-add">+ Soru ekle</button>
+  <div class="ed">
+    <label for="e-gifts">Hediyeler (her satıra bir tane, sırayla köklere dağıtılır)</label>
+    <textarea id="e-gifts" rows="8"></textarea>
+    <label for="e-songs">Şarkılar (her satıra bir tane: Şarkı adı | https://link). Sondaki ekstra hediyede doğru sayısına göre en fazla 3 tanesi çıkar.</label>
+    <textarea id="e-songs" rows="6" placeholder="Şarkı - Sanatçı | https://open.spotify.com/..."></textarea>
+    <div id="e-musicbox">
+    <label for="e-music">Arka plan müziği (mp3). Boş bırakırsan hazır yılbaşı melodisi çalar.</label>
+    <input type="file" id="e-music" accept="audio/mpeg,audio/mp3,.mp3,audio/*">
+    <div class="row" style="margin-top:8px"><span id="e-mstat" class="small mut"></span><button type="button" class="ghost" id="e-mdef">Hazır melodiye dön</button><button type="button" class="ghost" id="e-mtry">Dinle / durdur</button></div>
+    </div>
+  </div>
+  <div class="row" style="margin-bottom:30px">
+    <button class="main hide" id="e-cloud" type="button">Kaydet</button>
+    <button class="ghost hide" id="e-back" type="button">Oyunlarıma dön</button>
+    <button class="main" id="e-save" type="button">Oyun dosyasını indir</button>
+    <button class="ghost" id="e-try" type="button">Dene (önizleme)</button>
+    <button class="ghost" id="e-imp" type="button">Eski oyun dosyasından yükle</button><input type="file" id="e-file" accept=".html,text/html" class="hide">
+    <span id="e-status" class="small" aria-live="polite"></span>
+    <div id="e-links" class="hide" style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.25)"><p style="margin:0 0 6px"><b>Oyun linki</b> (oyunculara bunu gönder)</p><p class="small" id="k-play" style="word-break:break-all;margin:0 0 6px"></p><button type="button" class="ghost" id="k-cplay">Oyun linkini kopyala</button><p class="small" id="k-stat" aria-live="polite"></p></div>
+  </div>
+  </div>
+</section>
+
+</div>
+<script id="quizdata" type="application/json">{"win": 6, "gifts": ["Chanel çanta", "Birkin çanta", "Chanel Allure EDP", "Mercedes G63 oyuncağı", "Prenses tacı", "Zümrüt kolye", "Çiçek buketi", "Pelüş ayıcık", "Çikolata kutusu", "Kalpli kupa"], "music": "", "songs": ["https://open.spotify.com/track/4SVyb8KhuF6cbIc5O86AID?si=Ye5wmy5rTGGfeUCXnP7s2w&utm_source=copy-link&sci=spotify%3Acard-config%3A5EbgKvUT1EvJTgqFnNQxg3", "https://open.spotify.com/track/1n4iEvI0HjpYpunqz8KK5E?si=FYLUYU52QwyDPdS-Nbi2iA&utm_source=copy-link&sci=spotify%3Acard-config%3A7CdQYBrds8nZMvS8kASGOA", "https://open.spotify.com/track/1voreqVtnItcqi3VzRIeSu?si=ZwjVtVO9T4-7CDEyCdwE-Q&utm_source=copy-link&sci=spotify%3Acard-config%3A7hGufaDIJ79FPcvBNOq35T"], "captive": "erkek", "creator": "Muhammet", "questions": [{"a": 0, "o": ["Hamburger", "Pizza", "Makarna", "Sushi"], "q": "Hangisini tercih ederim"}, {"a": 2, "o": ["Mentalist", "Sherlock", "House of Cards", "Dune"], "q": "Hangisini izlemedim"}, {"a": 3, "o": ["Yüksek şarkı eşliğinde hareketli bir akşam", "Uyurum", "Oyun", "Çoğunluğa inat o günün yılbaşı olduğunu unuturum"], "q": "Yılbaşı gecesi hangisini tercih ederim"}, {"a": 0, "o": ["Sibelius keman konçertosu", "Mendelson keman konçertosu", "Brahm keman konçertosu ", "Mozart keman konçertosu"], "q": "Hangi besteyi diğerlerinden daha çok seviyorum"}, {"a": 3, "o": ["A Thousand Years", "Vefadarım", "In the Mood for Love", "Desmal"], "q": "Bu sene en çok dinlediğim şarkı "}, {"a": 1, "o": ["50 den fazla parfüm dekantım oldu", "Sevgilim oldu", "Makedonyada bulundum", "Kaslıyım"], "q": "Hakkımda hangisi yalan"}, {"a": 1, "o": ["+18 film izledim", "pull up hareketi yaptım", "go karta gittim", "otobüste şoföre bağırdım"], "q": "Hangisini yapmadım"}, {"a": 2, "o": ["Kötü yapılmış yemek", "Kötü çalınmış beste", "Tutulmamış söz", "Soğuk hava"], "q": "En çok hangisini sevmem"}]}</script>
+<script>
+{
+const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+/* ---------- default content (örnek) ---------- */
+const DEFAULT = {
+  creator: "Muhammet",
+  captive: "erkek",
+  win: 0,
+  questions: [
+    {q:"Örnek soru: Yılbaşı gecesi hangi ayın son günüdür?", o:["Kasım","Aralık","Ocak","Şubat"], a:1},
+    {q:"Örnek soru: Çam ağacı hangi renkle bilinir?", o:["Mor","Turuncu","Yeşil","Mavi"], a:2},
+    {q:"Örnek soru: Kardan adamın burnu genelde nedir?", o:["Havuç","Elma","Patates","Kalem"], a:0},
+    {q:"Örnek soru: Bir yılda kaç ay var?", o:["10","11","13","12"], a:3},
+    {q:"Örnek soru: Hangisi bir mevsimdir?", o:["Kış","Pazartesi","Öğle","Gece"], a:0},
+    {q:"Örnek soru: Sıcak çikolata genelde nasıl içilir?", o:["Buzlu","Sıcak","Donmuş","Tuzlu"], a:1}
+  ],
+  gifts: ["Chanel çanta","Birkin çanta","Chanel Allure EDP","Mercedes G63 oyuncağı","Prenses tacı","Zümrüt kolye","Çiçek buketi","Pelüş ayıcık","Çikolata kutusu","Kalpli kupa"],
+  songs: ["Last Christmas - Wham!","All I Want for Christmas Is You - Mariah Carey","Let It Snow! - Dean Martin"]
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let quiz = JSON.parse(JSON.stringify(DEFAULT));
+let source = "default";
+let locked = false;
+const st = {screen:"intro", char:"kiz", name:"", idx:0, res:[], song:-1};
+
+/* ---------- chibi ---------- */
+function chibi(kind, mood){
+  const boy = kind === "erkek";
+  const skin = boy ? "#dfa883" : "#f2c9a8";
+  const hair = boy ? "#2a1d16" : "#8a5a3a";
+  const hl = boy ? "#4a362b" : "#b07a52";
+  const top = boy ? "#9c7f62" : "#b99c74";
+  const pants = boy ? "#1f1f25" : "#7a6248";
+  const sad = mood === "sad";
+  const mouth = sad ? '<path d="M45 69 Q50 65 55 69" stroke="#6b3a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+                    : '<path d="M44 66 Q50 72 56 66" stroke="#6b3a2a" stroke-width="2.2" fill="#c45b4f" stroke-linecap="round"/>';
+  const back = boy
+    ? `<ellipse cx="50" cy="40" rx="33" ry="27" fill="${hair}"/>`
+    : `<path d="M14 50 C10 24 30 10 50 10 C72 10 91 24 86 52 C91 66 89 82 83 90 C78 82 80 74 76 72 L24 72 C20 76 22 84 17 90 C11 82 9 66 14 50Z" fill="${hair}"/>`;
+  const front = boy
+    ? `<path d="M19 47 C16 22 36 9 55 11 C74 12 86 27 81 47 C77 37 71 31 63 30 C59 37 48 39 40 33 C33 39 26 41 19 47Z" fill="${hair}"/>
+       <path d="M22 34 C26 16 44 6 62 10 C72 12 80 18 83 28 C74 20 62 18 50 20 C40 22 30 26 22 34Z" fill="${hair}"/>
+       <path d="M40 22 C46 18 56 18 62 22" stroke="${hl}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M20 49 C20 26 36 15 52 15 C68 15 83 28 80 51 C74 41 66 35 58 34 C54 41 44 43 36 37 C32 43 26 45 20 49Z" fill="${hair}"/>
+       <path d="M21 50 C14 60 23 67 17 78" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+       <path d="M79 50 C86 60 77 67 83 78" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round"/>
+       <path d="M38 24 C46 19 58 19 66 25" stroke="${hl}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  const arm = boy ? skin : top;
+  const torso = boy
+    ? `<path d="M30 84 Q30 77 38 77 L62 77 Q70 77 70 84 L72 111 L28 111Z" fill="${top}"/>
+       <path d="M42 77 L50 87 L58 77" fill="none" stroke="#7d634b" stroke-width="2.5"/>
+       <path d="M27 80 L20 93 L29 96 L33 84Z" fill="${top}"/><path d="M73 80 L80 93 L71 96 L67 84Z" fill="${top}"/>`
+    : `<path d="M29 84 Q29 76 38 76 L62 76 Q71 76 71 84 L74 115 L26 115Z" fill="${top}"/>
+       <path d="M44 76 L50 92 L56 76Z" fill="#5a4030"/>
+       <path d="M44 76 L41 86 M56 76 L59 86" stroke="#8c7352" stroke-width="2.5"/>
+       <rect x="33" y="98" width="10" height="7" rx="2" fill="#a68a63"/><rect x="57" y="98" width="10" height="7" rx="2" fill="#a68a63"/>`;
+  return `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="50" cy="134" rx="26" ry="4" fill="#0004"/>
+    <rect x="36" y="108" width="12" height="22" rx="4" fill="${pants}"/>
+    <rect x="52" y="108" width="12" height="22" rx="4" fill="${pants}"/>
+    <ellipse cx="42" cy="131" rx="8" ry="4" fill="#2a1a12"/><ellipse cx="58" cy="131" rx="8" ry="4" fill="#2a1a12"/>
+    <rect x="21" y="86" width="10" height="24" rx="5" fill="${arm}"/><rect x="69" y="86" width="10" height="24" rx="5" fill="${arm}"/>
+    <circle cx="26" cy="111" r="5" fill="${skin}"/><circle cx="74" cy="111" r="5" fill="${skin}"/>
+    ${torso}
+    <rect x="45" y="70" width="10" height="9" fill="${skin}"/>
+    ${back}
+    <circle cx="20" cy="53" r="5" fill="${skin}"/><circle cx="80" cy="53" r="5" fill="${skin}"/>
+    <circle cx="50" cy="48" r="30" fill="${skin}"/>
+    ${front}
+    <path d="M33 ${boy?44:46} Q39 ${boy?41:43} 45 ${boy?44:46}" stroke="${hair}" stroke-width="${boy?3:2}" fill="none" stroke-linecap="round"/>
+    <path d="M55 ${boy?44:46} Q61 ${boy?41:43} 67 ${boy?44:46}" stroke="${hair}" stroke-width="${boy?3:2}" fill="none" stroke-linecap="round"/>
+    <ellipse cx="39" cy="55" rx="4.6" ry="6.2" fill="#2b1d18"/><ellipse cx="61" cy="55" rx="4.6" ry="6.2" fill="#2b1d18"/>
+    <circle cx="40.6" cy="52.4" r="1.7" fill="#fff"/><circle cx="62.6" cy="52.4" r="1.7" fill="#fff"/>
+    ${boy?"":'<path d="M34 50 L32 48 M66 50 L68 48" stroke="#2b1d18" stroke-width="1.5"/>'}
+    <ellipse cx="32" cy="64" rx="5" ry="3" fill="#e5776f" opacity=".35"/><ellipse cx="68" cy="64" rx="5" ry="3" fill="#e5776f" opacity=".35"/>
+    ${mouth}
+    ${sad?'<path d="M66 60 Q68 66 66 68 Q64 66 66 60Z" fill="#9fd3ff"/>':""}
+  </svg>`;
+}
+
+/* ---------- gift icons ---------- */
+function iconKind(name){
+  const n = name.toLocaleLowerCase("tr");
+  if (/birkin/.test(n)) return "birkin";
+  if (/parf|edp|allure|koku/.test(n)) return "perfume";
+  if (/çanta|canta/.test(n)) return "bag";
+  if (/mercedes|g ?63|araba|oyuncak/.test(n)) return "car";
+  if (/taç|tac/.test(n)) return "tiara";
+  if (/kolye|zümrüt|zumrut/.test(n)) return "necklace";
+  if (/çiçek|cicek|buket|gül/.test(n)) return "flower";
+  if (/ayı|ayi|pelüş|pelus/.test(n)) return "bear";
+  if (/çikolata|cikolata/.test(n)) return "choc";
+  if (/kupa|bardak/.test(n)) return "mug";
+  return "box";
+}
+const ICONS = {
+  bag:`<path d="M12 16 Q20 4 28 16" fill="none" stroke="#e7bd52" stroke-width="1.8" stroke-dasharray="2 1.5"/><rect x="7" y="16" width="26" height="18" rx="3" fill="#1d1d1f"/><path d="M7 22 L19 34 M13 16 L31 34 M19 16 L33 30 M33 22 L21 34 M27 16 L9 34 M21 16 L7 30" stroke="#3a3a3e" stroke-width="1"/><path d="M7 16 L33 16 L31 24 L9 24Z" fill="#2a2a2e"/><circle cx="20" cy="24" r="2" fill="#e7bd52"/>`,
+  birkin:`<path d="M13 15 Q13 7 20 7 Q27 7 27 15" fill="none" stroke="#a5642c" stroke-width="2.4"/><path d="M6 15 L34 15 L32 35 L8 35Z" fill="#c97a36"/><path d="M6 15 L34 15 L31 22 L9 22Z" fill="#b06a2d"/><rect x="17.5" y="21" width="5" height="6" rx="1" fill="#e7bd52"/>`,
+  perfume:`<rect x="15" y="5" width="10" height="7" rx="1" fill="#1d1d1f"/><rect x="17.5" y="11" width="5" height="4" fill="#d9c9a0"/><rect x="9" y="15" width="22" height="20" rx="3" fill="#f2e3b8" stroke="#c9b27a" stroke-width="1.2"/><rect x="13" y="22" width="14" height="6" fill="#fff" opacity=".85"/><path d="M15 25 H25" stroke="#1d1d1f" stroke-width="1"/>`,
+  car:`<rect x="30" y="17" width="5" height="10" rx="2.5" fill="#222"/><path d="M4 30 L4 20 L9 11 L29 11 L31 20 L33 20 L33 30Z" fill="#1f2a24"/><rect x="11" y="13" width="7" height="6" fill="#a9c7d4"/><rect x="20" y="13" width="7" height="6" fill="#a9c7d4"/><rect x="4" y="24" width="29" height="2" fill="#c0c0c0"/><circle cx="11" cy="31" r="4" fill="#111"/><circle cx="27" cy="31" r="4" fill="#111"/><circle cx="11" cy="31" r="1.6" fill="#aaa"/><circle cx="27" cy="31" r="1.6" fill="#aaa"/>`,
+  tiara:`<path d="M5 30 L8 15 L14 22 L20 8 L26 22 L32 15 L35 30Z" fill="#e7bd52" stroke="#b88b28" stroke-width="1"/><rect x="5" y="29" width="30" height="4" rx="2" fill="#d4a63c"/><circle cx="20" cy="18" r="2.6" fill="#f08fb4"/><circle cx="12" cy="24" r="1.8" fill="#f08fb4"/><circle cx="28" cy="24" r="1.8" fill="#f08fb4"/><circle cx="20" cy="8" r="1.6" fill="#fff"/>`,
+  necklace:`<path d="M6 7 Q20 30 34 7" fill="none" stroke="#e7bd52" stroke-width="2"/><path d="M20 22 L25 28 L20 36 L15 28Z" fill="#1f9a5a" stroke="#e7bd52" stroke-width="1.4"/><path d="M20 22 L22 28 L20 33" fill="none" stroke="#7fe0a8" stroke-width="1"/>`,
+  flower:`<path d="M20 22 L14 36 L26 36Z" fill="#8fb86a"/><circle cx="14" cy="15" r="5" fill="#e0607a"/><circle cx="26" cy="15" r="5" fill="#f08fb4"/><circle cx="20" cy="9" r="5" fill="#d0473c"/><circle cx="20" cy="19" r="5" fill="#f2a3b5"/>`,
+  bear:`<circle cx="11" cy="10" r="4.5" fill="#a8774d"/><circle cx="29" cy="10" r="4.5" fill="#a8774d"/><circle cx="20" cy="16" r="10" fill="#b8865a"/><ellipse cx="20" cy="31" rx="10" ry="7" fill="#b8865a"/><circle cx="16" cy="15" r="1.5" fill="#222"/><circle cx="24" cy="15" r="1.5" fill="#222"/><ellipse cx="20" cy="20" rx="3.5" ry="2.5" fill="#e3c39a"/><circle cx="20" cy="19.5" r="1.2" fill="#222"/>`,
+  choc:`<path d="M20 34 C6 24 6 12 13 10 C17 9 20 13 20 13 C20 13 23 9 27 10 C34 12 34 24 20 34Z" fill="#d0473c"/><path d="M20 30 C11 23 11 15 15 14 C17 14 20 17 20 17 C20 17 23 14 25 14 C29 15 29 23 20 30Z" fill="#5a3520"/>`,
+  mug:`<rect x="9" y="12" width="18" height="22" rx="3" fill="#f4ecd8"/><path d="M27 17 Q34 17 34 23 Q34 29 27 29" fill="none" stroke="#f4ecd8" stroke-width="3"/><path d="M18 27 C12 23 13 18 16 18 C17 18 18 19.5 18 19.5 C18 19.5 19 18 20 18 C23 18 24 23 18 27Z" fill="#d0473c"/>`,
+  box:`<rect x="7" y="16" width="26" height="18" rx="2" fill="#d0473c"/><rect x="5" y="12" width="30" height="6" rx="2" fill="#b83a30"/><rect x="18" y="12" width="4" height="22" fill="#e7bd52"/><path d="M20 12 C14 4 9 9 20 12 C31 9 26 4 20 12" fill="none" stroke="#e7bd52" stroke-width="2"/>`
+};
+const icon = (name, x, y, s, cls) => `<svg ${cls?`class="${cls}"`:""} x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${ICONS[iconKind(name)]}</svg>`;
+function giftFor(i){
+  const g = quiz.gifts.length ? quiz.gifts : DEFAULT.gifts;
+  return g[i % g.length];
+}
+
+const asImg = (svg, cls, alt) => `<img class="${cls || ""}" alt="${esc(alt || "")}" draggable="false" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
+const iconImg = (name, cls) => asImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${ICONS[iconKind(name)]}</svg>`, cls);
+const SVG_CSS = `.box,.gift,.lid{transform-box:fill-box;transform-origin:50% 100%}
+.root{fill:none;stroke:#6b4428;stroke-linecap:round}.root.dry{stroke:#cbb892;stroke-dasharray:3 5;opacity:.55}.root.tight{stroke:#3b2414}
+.strap{fill:none;stroke:#5a3920;stroke-linecap:round}.saved .strap{opacity:0}
+.cur .box{animation:pulse 1.1s ease-in-out infinite}
+.saved .lid{transform:translateY(-35%) rotate(-18deg)}.gift{opacity:0}.saved .gift{opacity:1}
+.lost .box{opacity:0}.dust{opacity:0}.lost .dust{opacity:1}.freed .bars path{opacity:0}
+.just.saved .lid{animation:lid .5s ease-out both}.just.saved .gift{animation:gift .6s .2s ease-out both}
+.just.lost .box{animation:crush .9s both}.just.lost .dust{animation:fade .6s .6s both}.just .root{animation:fade .8s both}
+@keyframes pulse{50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes lid{from{transform:none}}
+@keyframes gift{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes crush{0%{opacity:1;transform:none}30%{opacity:1;transform:translateX(-2px) scaleY(.85)}60%{opacity:1;transform:translateX(2px) scaleY(.6)}100%{transform:scaleY(.05);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}`;
+/* ---------- tree scene ---------- */
+function scene(opts){
+  const n = Math.max(1, quiz.questions.length);
+  const res = opts.res || [];
+  const W = 400, boxTop = 262;
+  const s = Math.max(12, Math.min(36, 360 / n - 6));
+  const sw = Math.max(3, s / 5);
+  const lights = [[150,60,"#d0473c"],[205,30,"#e7bd52"],[255,70,"#d0473c"],[180,95,"#e7bd52"],[235,105,"#f4ecd8"],[120,100,"#e7bd52"],[285,95,"#f4ecd8"],[215,62,"#d0473c"]];
+  let slots = "";
+  for (let i = 0; i < n; i++){
+    const x = 20 + 360 * (i + .5) / n;
+    const sx = 200 + (x - 200) * .18;
+    const r = res[i];
+    const cls = (r === true ? "saved" : r === false ? "lost" : (i === opts.cur ? "cur" : "")) + (i === opts.just ? " just" : "");
+    const rootCls = r === true ? "dry" : r === false ? "tight" : "";
+    const name = giftFor(i);
+    slots += `<g class="slot ${cls}">
+      <path class="root ${rootCls}" stroke-width="${sw}" d="M${sx} 214 C${sx + (x - sx) * .35} 248, ${x} 228, ${x} ${boxTop + 2}"/>
+      <path class="strap" stroke-width="${sw * .8}" d="M${x - s / 2 - 3} ${boxTop + s * .3} Q${x} ${boxTop + s * .62} ${x + s / 2 + 3} ${boxTop + s * .3}"/>
+      ${icon(name, x - s * .55, boxTop - s * 1.15, s * 1.1, "gift")}
+      <g class="box">
+        <rect x="${x - s / 2}" y="${boxTop + s * .22}" width="${s}" height="${s * .78}" rx="2" fill="${i % 2 ? "#c9a46a" : "#d0473c"}"/>
+        <rect x="${x - s * .08}" y="${boxTop + s * .22}" width="${s * .16}" height="${s * .78}" fill="#e7bd52"/>
+        <g class="lid"><rect x="${x - s / 2 - 2}" y="${boxTop}" width="${s + 4}" height="${s * .26}" rx="2" fill="${i % 2 ? "#b38d55" : "#b83a30"}"/><rect x="${x - s * .08}" y="${boxTop}" width="${s * .16}" height="${s * .26}" fill="#e7bd52"/></g>
+      </g>
+      <g class="dust"><circle cx="${x - 5}" cy="${boxTop + s - 2}" r="2" fill="#7d7a70"/><circle cx="${x + 3}" cy="${boxTop + s}" r="2.5" fill="#6b685f"/><circle cx="${x + 7}" cy="${boxTop + s - 3}" r="1.5" fill="#8a877c"/></g>
+      ${s >= 16 ? `<text x="${x}" y="${boxTop + s + 16}" text-anchor="middle" font-size="11" font-weight="800" fill="#c9d8bf" font-family="Nunito,Arial,sans-serif">${i + 1}</text>` : ""}
+    </g>`;
+  }
+  const capt = opts.freed ? "happy" : "sad";
+  return asImg(`<svg viewBox="0 0 ${W} 320" xmlns="http://www.w3.org/2000/svg" class="${opts.freed ? "freed" : ""}"><style>${SVG_CSS}</style>
+    <rect width="400" height="320" fill="#1f4a34"/><circle cx="350" cy="40" r="16" fill="#f4ecd8" opacity=".85"/><circle cx="342" cy="36" r="16" fill="#1d4a33"/>
+    <circle cx="40" cy="30" r="1.5" fill="#f4ecd8"/><circle cx="80" cy="60" r="1.2" fill="#f4ecd8"/><circle cx="320" cy="110" r="1.3" fill="#f4ecd8"/><circle cx="60" cy="140" r="1" fill="#f4ecd8"/>
+    <rect x="0" y="232" width="${W}" height="88" fill="#4a3220"/>
+    <path d="M0 232 Q100 222 200 230 T400 228 V240 H0Z" fill="#3f7a3a"/>
+    <path d="M168 120 C172 160 166 190 150 216 L250 216 C234 190 228 160 232 120Z" fill="#6b4428"/>
+    <path d="M182 140 C186 170 184 190 176 210 M218 135 C214 165 218 190 226 212" stroke="#5a3820" stroke-width="3" fill="none"/>
+    <ellipse cx="200" cy="168" rx="28" ry="36" fill="#2f1d12"/>
+    ${opts.freed ? "" : `<g class="captive"><svg x="176" y="132" width="48" height="67" viewBox="0 0 100 140">${chibi(quiz.captive, capt).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g>`}
+    <g class="bars"><path d="M172 150 Q200 165 228 150" stroke="#7a4f2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M172 172 Q200 186 228 172" stroke="#7a4f2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M174 194 Q200 206 226 194" stroke="#7a4f2e" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <circle cx="200" cy="78" r="72" fill="#2f6b3c"/><circle cx="135" cy="100" r="52" fill="#3b7d45"/><circle cx="265" cy="100" r="52" fill="#3b7d45"/>
+    <circle cx="168" cy="48" r="46" fill="#4f8a4a"/><circle cx="234" cy="50" r="46" fill="#4f8a4a"/><circle cx="200" cy="28" r="34" fill="#5f9a55"/>
+    <path d="M150 70 q8 -6 16 0 M220 40 q8 -6 16 0 M250 90 q8 -6 16 0 M120 95 q8 -6 16 0" stroke="#8fb86a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="178" cy="78" r="5" fill="#f4ecd8"/><circle cx="222" cy="78" r="5" fill="#f4ecd8"/><circle cx="179" cy="79" r="2.6" fill="#1b130d"/><circle cx="221" cy="79" r="2.6" fill="#1b130d"/>
+    <path d="M170 68 L186 73 M230 68 L214 73" stroke="#1b3d24" stroke-width="3" stroke-linecap="round"/>
+    <path d="${opts.freed ? "M188 96 Q200 88 212 96" : "M188 92 Q200 100 212 92"}" stroke="#1b3d24" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${lights.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join("")}
+    ${slots}
+  </svg>`, "", `Kökleriyle hediye kutularını ve ${quiz.creator} adlı esiri tutan ağaç`);
+}
+
+/* ---------- screens ---------- */
+function show(name){
+  for (const s of ["intro","play","end","edit"]) $(s)?.classList.toggle("hide", s !== name);
+  st.screen = name;
+  window.scrollTo(0, 0);
+}
+function renderIntro(){
+  $("scene0").innerHTML = scene({res: [], cur: -1});
+  $("story").textContent = `Şer ağacı, ${quiz.creator}'i ve hediyeleri kökleriyle yakaladı. Doğru bildiğin her soruda bir kök kurur ve hediye kurtulur; yanlış bilirsen ağaç o hediyeyi yok eder. Hepsini kurtarabilecek misin?`;
+  $("ch-kiz").innerHTML = asImg(chibi("kiz")) + "<span>Kız</span>";
+  $("ch-erkek").innerHTML = asImg(chibi("erkek")) + "<span>Erkek</span>";
+  $("ch-kiz").setAttribute("aria-pressed", st.char === "kiz");
+  $("ch-erkek").setAttribute("aria-pressed", st.char === "erkek");
+  $("nq").textContent = `${quiz.questions.length} soru, ${quiz.questions.length} hediye`;
+  $("srcnote").textContent = source === "default" ? "Şimdilik örnek sorular gösteriliyor." : "";
+}
+function renderPlay(){
+  const n = quiz.questions.length, i = st.idx, q = quiz.questions[i];
+  $("scene1").innerHTML = scene({res: st.res, cur: i});
+  $("hudchar").innerHTML = asImg(chibi(st.char), "player");
+  $("hudname").textContent = st.name;
+  $("hudq").textContent = `Soru ${i + 1}/${n}`;
+  $("hudsave").textContent = `· Kurtarılan: ${st.res.filter(Boolean).length}`;
+  $("prog").style.width = (100 * i / n) + "%";
+  $("qtext").textContent = q.q;
+  $("opts").innerHTML = q.o.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("");
+  $("msg").textContent = "Bu kökte bir hediye saklı. Doğru bil, kurtar!";
+  $("wonic").innerHTML = "";
+  $("next").classList.add("hide");
+}
+function answer(k){
+  const i = st.idx, q = quiz.questions[i];
+  if (st.res[i] !== undefined) return;
+  const ok = k === q.a;
+  st.res[i] = ok;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    const bk = +b.dataset.k;
+    if (bk === q.a) b.classList.add("ok"); else if (bk === k) b.classList.add("no");
+  });
+  $("scene1").innerHTML = scene({res: st.res, cur: -1, just: i});
+  $("hudchar").innerHTML = asImg(chibi(st.char, ok ? "" : "sad"), "player " + (ok ? "joy" : "sad"));
+  sfx(ok);
+  const g = giftFor(i);
+  $("msg").textContent = ok ? "Doğru! Kök kurudu." : `Ah! Şer ağacı ${g} hediyesini yok etti.`;
+  if (ok){
+    $("wonic").innerHTML = iconImg(g);
+    $("msg").innerHTML = `Doğru! <b>${esc(g)}</b> artık senin!`;
+  }
+  $("hudsave").textContent = `· Kurtarılan: ${st.res.filter(Boolean).length}`;
+  $("prog").style.width = (100 * (i + 1) / quiz.questions.length) + "%";
+  const last = i === quiz.questions.length - 1;
+  $("next").textContent = last ? "Sonuç" : "Devam";
+  $("next").classList.remove("hide");
+  $("next").focus();
+}
+function need(){ const n = quiz.questions.length; return Math.min(n, quiz.win > 0 ? quiz.win : Math.floor(n / 2) + 1); }
+function renderEnd(){
+  const n = quiz.questions.length, k = st.res.filter(Boolean).length, freed = k >= need();
+  $("scene2").innerHTML = scene({res: st.res, cur: -1, freed});
+  $("endtitle").textContent = freed ? `Başardın ${st.name}! ${quiz.creator} kurtuldu.` : `${quiz.creator} hâlâ ağaçta...`;
+  $("endtext").textContent = freed
+    ? `${n} sorudan ${k} tanesini bildin ve ${k} hediyeyi ağacın köklerinden kurtardın. Şer ağacının gücü tükendi.`
+    : `${n} sorudan ${k} tanesini bildin. ${quiz.creator} için en az ${need()} doğru gerekiyor. Bir daha dene!`;
+  $("duo").innerHTML = freed ? asImg(chibi(st.char)) + asImg(chibi(quiz.captive)) : asImg(chibi(st.char, "sad"));
+  $("duo").classList.toggle("hug", freed);
+  if (freed) setTimeout(confetti, 700);
+  renderExtra(k, n);
+  $("giftlist").innerHTML = quiz.questions.map((_, i) => {
+    const g = giftFor(i);
+    return `<div class="g ${st.res[i] ? "" : "off"}">${iconImg(g)}${esc(g)}<div class="small mut">${st.res[i] ? "Kurtarıldı" : "Yok oldu"}</div></div>`;
+  }).join("");
+}
+function songCount(k, n){
+  if (k === n) return 3;
+  if (k >= need()) return 2;
+  return k > 0 ? 1 : 0;
+}
+function songHtml(line, n2){
+  let [title, link] = line.split("|").map(x => x.trim());
+  if (!link && /^https:\/\//i.test(title)){ link = title; title = ""; }
+  const ok = link && /^https:\/\//i.test(link);
+  const sp = ok && link.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/);
+  const d = `style="animation-delay:${n2 * .25}s"`;
+  if (sp) return `<div ${d}>${title ? esc(title) : ""}<iframe class="spot" title="${esc(title || "Şarkı " + (n2 + 1))}" src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>`;
+  return `<div ${d}>${esc(title || "Şarkı " + (n2 + 1))}${ok ? ` · <a href="${esc(link)}" target="_blank" rel="noopener">Dinle</a>` : ""}</div>`;
+}
+function renderExtra(k, n){
+  const songs = quiz.songs.filter(x => x.trim());
+  const c = Math.min(songs.length, songCount(k, n));
+  const box = $("extra");
+  if (!c){ box.classList.add("hide"); return; }
+  box.classList.remove("hide");
+  if (!st.picked || st.picked.length !== c){
+    const pool = songs.map((_, i) => i);
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    st.picked = pool.slice(0, c);
+  }
+  box.innerHTML = `<div class="closed"><h3>${esc(quiz.creator)}'in sana ekstra bir hediyesi var!</h3>
+    ${iconImg("kutu", "big")}
+    <button type="button" id="openx">Hediyeyi aç</button></div>`;
+  $("openx").addEventListener("click", () => {
+    sfx(true);
+    box.innerHTML = `<h3>${c > 1 ? `${c} şarkı kazandın` : "Bir şarkı kazandın"}</h3><div class="small">${esc(quiz.creator)} bu ${c > 1 ? "şarkıları" : "şarkıyı"} senin için seçti.</div>
+      <div class="songs">${st.picked.map((i, n2) => songHtml(songs[i], n2)).join("")}</div>`;
+  });
+}
+/* ---------- sound ---------- */
+let actx = null;
+function sfx(ok){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t0 = actx.currentTime;
+    const notes = ok ? [523.25, 659.25, 783.99, 1046.5] : [311.13, 233.08];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = ok ? "triangle" : "sawtooth";
+      o.frequency.value = f;
+      const t = t0 + i * (ok ? .09 : .18), d = ok ? .22 : .3;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(ok ? .22 : .12, t + .02);
+      g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(actx.destination);
+      o.start(t); o.stop(t + d + .02);
+    });
+  } catch(e){}
+}
+/* ---------- music ---------- */
+let musicOn = true, mAudio = null, mGain = null, mTimer = 0;
+const JB = "E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2,E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,G4 1,G4 1,F4 1,D4 1,C4 4";
+const FREQ = {C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88};
+const BASS = ["C3","C3","C3","C3","F3","C3","D3","G3","C3","C3","C3","C3","F3","C3","G3","C3"];
+const BF = {C3:130.81,D3:146.83,F3:174.61,G3:196};
+function bell(t, f, d, v, dest){
+  for (const [m, g] of [[1, v], [2, v * .25], [3, v * .08]]){
+    const o = actx.createOscillator(), e = actx.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .015);
+    e.gain.exponentialRampToValueAtTime(.0005, t + d);
+    o.connect(e).connect(dest); o.start(t); o.stop(t + d + .05);
+  }
+}
+function tuneLoop(t0){
+  const beat = .34; let t = t0;
+  JB.split(",").forEach(x => { const [n, b] = x.split(" "); bell(t, FREQ[n], Math.max(.5, b * beat * 1.6), .09, mGain); t += b * beat; });
+  BASS.forEach((n, i) => bell(t0 + i * 4 * beat, BF[n], 4 * beat, .05, mGain));
+  const len = t - t0 + beat * 4;
+  mTimer = setTimeout(() => { if (mGain) tuneLoop(t0 + len); }, (len - 1) * 1000);
+}
+function musicStart(){
+  musicStop();
+  if (quiz.music){
+    mAudio = new Audio(quiz.music); mAudio.loop = true; mAudio.volume = .5;
+    mAudio.play().catch(() => {});
+  } else {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      mGain = actx.createGain(); mGain.gain.value = .6; mGain.connect(actx.destination);
+      tuneLoop(actx.currentTime + .1);
+    } catch(e){}
+  }
+  setMusBtn();
+}
+function musicStop(){
+  if (mAudio){ mAudio.pause(); mAudio = null; }
+  if (mGain){ try { mGain.gain.setTargetAtTime(0, actx.currentTime, .05); const g = mGain; setTimeout(() => g.disconnect(), 300); } catch(e){} mGain = null; }
+  clearTimeout(mTimer);
+  setMusBtn();
+}
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#f4ecd8"/>';
+function setMusBtn(){
+  const on = !!(mAudio || mGain);
+  $("mus").innerHTML = SPK + (on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#f4ecd8" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="#f4ecd8" stroke-width="2" stroke-linecap="round"/></svg>');
+  $("mus").setAttribute("aria-label", on ? "Müziği kapat" : "Müziği aç");
+  $("mus").setAttribute("aria-pressed", on);
+}
+$("mus").addEventListener("click", () => { musicOn = !(mAudio || mGain); musicOn ? musicStart() : musicStop(); });
+
+/* ---------- snow + confetti ---------- */
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fit(c){ const r = devicePixelRatio || 1; c.width = innerWidth * r; c.height = innerHeight * r; c.getContext("2d").setTransform(r, 0, 0, r, 0, 0); }
+const snowC = $("snow"), sx = snowC.getContext("2d");
+const flakes = Array.from({length: 55}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, v: .15 + Math.random() * .35, w: Math.random() * 6}));
+let parts = [];
+const confC = $("confetti"), cx = confC.getContext("2d");
+function frame(){
+  const W = innerWidth, H = innerHeight;
+  sx.clearRect(0, 0, W, H); sx.fillStyle = "rgba(255,255,255,.75)";
+  for (const f of flakes){
+    f.y += f.v / H * 1.6; f.w += .01;
+    if (f.y > 1.02){ f.y = -.02; f.x = Math.random(); }
+    sx.beginPath(); sx.arc(f.x * W + Math.sin(f.w) * 8, f.y * H, f.r, 0, 7); sx.fill();
+  }
+  if (parts.length){
+    cx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => p.y < H + 20);
+    for (const p of parts){
+      p.vy += .18; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    }
+    if (!parts.length) cx.clearRect(0, 0, W, H);
+  }
+  requestAnimationFrame(frame);
+}
+function confetti(){
+  if (still) return;
+  [...$("duo").querySelectorAll("img")].forEach((el, n) => setTimeout(() => burst(el.getBoundingClientRect()), n * 350));
+  sfx(true);
+}
+function burst(d){
+  const ox = d.left + d.width / 2, oy = d.top + d.height / 4;
+  const cols = ["#e7bd52", "#d0473c", "#8fb86a", "#f4ecd8", "#f08fb4", "#4f8a4a"];
+  for (let i = 0; i < 110; i++){
+    const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 7;
+    parts.push({x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 5, a: Math.random() * 6, va: (Math.random() - .5) * .3, s: 6 + Math.random() * 6, c: cols[i % cols.length]});
+  }
+}
+fit(snowC); fit(confC);
+addEventListener("resize", () => { fit(snowC); fit(confC); });
+if (!still) requestAnimationFrame(frame);
+
+function startGame(){
+  st.name = $("pname").value.trim() || (st.char === "kiz" ? "Kahraman" : "Kahraman");
+  st.idx = 0; st.res = []; st.picked = null;
+  show("play"); renderPlay();
+  $("mus").classList.remove("hide");
+  if (musicOn) musicStart();
+}
+
+/* ---------- editor ---------- */
+let draft = null;
+function edRender(){
+  mstat();
+  $("e-creator").value = draft.creator;
+  $("e-captive").value = draft.captive;
+  $("e-win").value = draft.win || "";
+  $("e-gifts").value = draft.gifts.join("\n");
+  $("e-songs").value = draft.songs.join("\n");
+  edQs();
+}
+function edQs(){
+  $("e-count").textContent = `(${draft.questions.length})`;
+  $("e-qs").innerHTML = draft.questions.map((q, i) => `<div class="q" data-i="${i}">
+    <label for="q${i}">Soru ${i + 1} · kök hediyesi: ${esc(giftFor(i))}</label>
+    <textarea id="q${i}" rows="2" data-f="q">${esc(q.q)}</textarea>
+    ${q.o.map((o, k) => `<div class="oi"><input type="radio" name="a${i}" id="a${i}_${k}" data-f="a" value="${k}" ${q.a === k ? "checked" : ""} aria-label="${"ABCD"[k]} doğru cevap"><input id="o${i}_${k}" data-f="o" data-k="${k}" value="${esc(o)}" placeholder="${"ABCD"[k]} şıkkı"></div>`).join("")}
+    <div class="tools"><button type="button" data-act="up">Yukarı</button><button type="button" data-act="down">Aşağı</button><button type="button" data-act="del">Sil</button></div>
+    <span class="small mut">Doğru şıkkın yanındaki yuvarlağı işaretle.</span>
+  </div>`).join("");
+}
+function edCollect(){
+  draft.creator = $("e-creator").value.trim() || "Ben";
+  draft.captive = $("e-captive").value;
+  draft.win = parseInt($("e-win").value, 10) || 0;
+  draft.gifts = $("e-gifts").value.split("\n").map(s => s.trim()).filter(Boolean);
+  draft.songs = $("e-songs").value.split("\n").map(s => s.trim()).filter(Boolean);
+}
+function edStatus(t){ $("e-status").textContent = t; }
+function valid(d){
+  if (!d.questions.length) return "En az bir soru ekle.";
+  for (let i = 0; i < d.questions.length; i++){
+    const q = d.questions[i];
+    if (!q.q.trim()) return `Soru ${i + 1} boş.`;
+    if (q.o.some(o => !o.trim())) return `Soru ${i + 1}: dört şıkkı da doldur.`;
+  }
+  return "";
+}
+function lsSave(d){ try { localStorage.setItem("agac-quiz-draft", JSON.stringify(Object.assign({}, d, {music: ""}))); } catch(e){} }
+function idb(mode, val){
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open("ser-agaci", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => {
+        const tx = r.result.transaction("kv", mode === "get" ? "readonly" : "readwrite"), os = tx.objectStore("kv");
+        const q = mode === "get" ? os.get("music") : os.put(val, "music");
+        q.onsuccess = () => res(q.result); q.onerror = () => res(null);
+      };
+      r.onerror = () => res(null);
+    } catch(e){ res(null); }
+  });
+}
+function exportFile(){
+  edCollect();
+  const err = valid(draft);
+  if (err){ edStatus(err); return; }
+  lsSave(draft);
+  const data = JSON.stringify(Object.assign({}, draft, {locked: true})).replace(/</g, "\\u003c");
+  const html = PRISTINE.replace(/<script id="quizdata" type="application\/json">[\s\S]*?<\/script>/, () => `<script id="quizdata" type="application/json">${data}<\/script>`);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = "index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  edStatus("index.html indirildi. Bu dosyayı bir klasöre koyup internete yükle, linkini gönder.");
+}
+
+/* ---------- load ---------- */
+function normalize(d){
+  const out = JSON.parse(JSON.stringify(DEFAULT));
+  out.music = "";
+  if (!d || typeof d !== "object") return out;
+  if (typeof d.music === "string" && d.music.startsWith("data:audio")) out.music = d.music;
+  if (typeof d.creator === "string") out.creator = d.creator;
+  if (d.captive === "kiz" || d.captive === "erkek") out.captive = d.captive;
+  out.win = +d.win || 0;
+  if (Array.isArray(d.questions) && d.questions.length) out.questions = d.questions.map(q => ({q: String(q.q || ""), o: [0,1,2,3].map(k => String((q.o || [])[k] || "")), a: [0,1,2,3].includes(q.a) ? q.a : 0}));
+  if (Array.isArray(d.gifts) && d.gifts.length) out.gifts = d.gifts.map(String);
+  if (Array.isArray(d.songs)) out.songs = d.songs.map(String);
+  return out;
+}
+let edDirty = false;
+
+/* ---------- events ---------- */
+$("ch-kiz").addEventListener("click", () => { st.char = "kiz"; renderIntro(); });
+$("ch-erkek").addEventListener("click", () => { st.char = "erkek"; renderIntro(); });
+$("pname").addEventListener("keydown", e => { if (e.key === "Enter") startGame(); });
+$("start").addEventListener("click", startGame);
+$("opts").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b && !b.disabled) answer(+b.dataset.k); });
+$("next").addEventListener("click", () => {
+  if (st.idx < quiz.questions.length - 1){ st.idx++; renderPlay(); }
+  else { show("end"); renderEnd(); }
+});
+$("again").addEventListener("click", () => { show("intro"); renderIntro(); });
+
+$("e-qs").addEventListener("input", e => {
+  const box = e.target.closest(".q"); if (!box) return;
+  edDirty = true;
+  const q = draft.questions[+box.dataset.i], f = e.target.dataset.f;
+  if (f === "q") q.q = e.target.value;
+  if (f === "o") q.o[+e.target.dataset.k] = e.target.value;
+  if (f === "a") q.a = +e.target.value;
+  lsSave(draft);
+});
+$("e-qs").addEventListener("change", e => {
+  const box = e.target.closest(".q"); if (!box || e.target.dataset.f !== "a") return;
+  draft.questions[+box.dataset.i].a = +e.target.value; edDirty = true; lsSave(draft);
+});
+$("e-qs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const i = +b.closest(".q").dataset.i, qs = draft.questions, act = b.dataset.act;
+  if (act === "del") qs.splice(i, 1);
+  if (act === "up" && i > 0) [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]];
+  if (act === "down" && i < qs.length - 1) [qs[i + 1], qs[i]] = [qs[i], qs[i + 1]];
+  edDirty = true; lsSave(draft); edQs();
+});
+$("e-add").addEventListener("click", () => {
+  draft.questions.push({q: "", o: ["", "", "", ""], a: 0}); edDirty = true; lsSave(draft); edQs();
+  const t = $("q" + (draft.questions.length - 1)); if (t) t.focus();
+});
+for (const id of ["e-creator","e-captive","e-win","e-gifts","e-songs"]) $(id).addEventListener("input", () => { edDirty = true; edCollect(); lsSave(draft); });
+$("e-gifts").addEventListener("change", edQs);
+$("e-save").addEventListener("click", exportFile);
+$("e-try").addEventListener("click", () => {
+  edCollect(); const err = valid(draft); if (err){ edStatus(err); return; }
+  quiz = JSON.parse(JSON.stringify(draft)); lsSave(draft);
+  const back = location.hash && location.hash !== "#oyna" ? location.hash : "#hazirla";
+  $("backed").querySelector("a").setAttribute("href", back);
+  location.hash = "oyna"; show("intro"); renderIntro(); $("backed").classList.remove("hide");
+});
+$("e-imp").addEventListener("click", () => $("e-file").click());
+$("e-file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const txt = await f.text();
+    const m = txt.match(/<script id="quizdata" type="application\/json">([\s\S]*?)<\/script>/);
+    const d = m && JSON.parse(m[1]);
+    if (!d) throw 0;
+    delete d.locked;
+    draft = normalize(d); lsSave(draft); edRender();
+    edStatus(`${draft.questions.length} soru yüklendi.`);
+  } catch(err){ edStatus("Bu dosyada soru bulunamadı."); }
+  e.target.value = "";
+});
+if (0) $("e-copy").addEventListener("click", async () => {
+  edCollect();
+  try { await navigator.clipboard.writeText(JSON.stringify(draft)); edStatus("Yedek kopyalandı. İstersen bana yapıştırabilirsin."); }
+  catch(e){ edStatus("Kopyalanamadı."); }
+});
+
+function mstat(){ if ($("e-mstat")) $("e-mstat").textContent = draft && draft.music ? "Kendi müziğin yüklü." : "Hazır yılbaşı melodisi kullanılıyor."; }
+$("e-music").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 15e6){ $("e-mstat").textContent = "Dosya çok büyük (en fazla 15 MB)."; return; }
+  const r = new FileReader();
+  r.onload = () => { draft.music = r.result; idb("put", r.result); mstat(); };
+  r.readAsDataURL(f);
+});
+$("e-mdef").addEventListener("click", () => { draft.music = ""; idb("put", ""); $("e-music").value = ""; mstat(); });
+$("e-mtry").addEventListener("click", () => {
+  if (mAudio || mGain){ musicStop(); return; }
+  const keep = quiz.music; quiz.music = draft.music; musicStart(); quiz.music = keep;
+});
+/* ---------- online (Supabase) ---------- */
+const SB = {url: "x", key: "sb_publishable_FAHqKemLKH2tBF9dYnwg0g_Nj2_IQVo", home: "ser-agaci"};
+const SB_DIRECT = "https://ljjzzsmgukudlyicedva.supabase.co";
+const SB_BASES = (location.protocol === "file:" ? [] : [location.origin + "/sb"]).concat([SB_DIRECT, "https://ser-agaci.mamo344252.workers.dev/sb", "https://monumental-pasca-186c03.netlify.app/sb"]).filter((v, i, a) => a.indexOf(v) === i);
+let sbBase = null;
+async function sbFetch(path, init){
+  const list = sbBase ? [sbBase].concat(SB_BASES.filter(b => b !== sbBase)) : SB_BASES;
+  let lastErr;
+  for (const b of list){
+    try {
+      const r = await fetch(b + path, init);
+      if (r.status === 404 || r.status === 405 || (r.status >= 500 && r.status !== 503)){ if (b !== SB_DIRECT && !(r.headers.get("content-type") || "").includes("json")){ lastErr = new Error("Hata " + r.status); continue; } }
+      sbBase = b; return r;
+    } catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("Bağlantı kurulamadı");
+} /* Supabase proje adresi ve publishable/anon anahtarı */
+const online = !!(SB.url && SB.key);
+let sess = null, curId = null;
+try { sess = JSON.parse(localStorage.getItem("ser-sb-session")); } catch(e){}
+function saveSess(x){ sess = x; try { x ? localStorage.setItem("ser-sb-session", JSON.stringify(x)) : localStorage.removeItem("ser-sb-session"); } catch(e){} }
+async function auth(grant, body){
+  const r = await sbFetch(`/auth/v1/token?grant_type=${grant}`, {method: "POST", headers: {apikey: SB.key, "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Giriş başarısız");
+  saveSess({access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: {id: j.user.id, email: j.user.email}});
+}
+async function api(path, opt = {}, retry = true){
+  if (sess && Date.now() > sess.expires_at - 60000){
+    try { await auth("refresh_token", {refresh_token: sess.refresh_token}); } catch(e){ saveSess(null); }
+  }
+  const h = Object.assign({apikey: SB.key, "Content-Type": "application/json"}, opt.headers || {});
+  if (sess) h.Authorization = "Bearer " + sess.access_token;
+  const r = await sbFetch(`/rest/v1/${path}`, Object.assign({}, opt, {headers: h}));
+  if (r.status === 401 && sess && retry){
+    try { await auth("refresh_token", {refresh_token: sess.refresh_token}); return api(path, opt, false); } catch(e){ saveSess(null); }
+  }
+  const t = await r.text();
+  const j = t ? JSON.parse(t) : null;
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("Hata " + r.status));
+  return j;
+}
+const gameLink = id => `${location.origin}${location.pathname}?q=${encodeURIComponent(id)}`;
+function edView(v){
+  for (const [id, on] of [["e-auth", v === "auth"], ["e-list", v === "list"], ["e-form", v === "form"]]) $(id).classList.toggle("hide", !on);
+}
+async function loadList(){
+  edView("list");
+  $("l-who").textContent = sess.user.email;
+  $("l-items").innerHTML = '<p class="small mut">Yükleniyor...</p>';
+  try {
+    const rows = await api(`quizzes?select=id,title,updated_at&owner=eq.${sess.user.id}&order=updated_at.desc`);
+    $("l-items").innerHTML = rows.length ? rows.map(r => `<div class="litem" data-id="${esc(r.id)}"><b>${esc(r.title || "Adsız oyun")}</b><span class="small mut">${new Date(r.updated_at).toLocaleDateString("tr-TR")}</span><button type="button" data-act="edit">Düzenle</button><button type="button" data-act="link" class="ghost">Linki kopyala</button><button type="button" data-act="del" class="ghost">Sil</button></div>`).join("")
+      : '<p class="small mut">Henüz oyunun yok. "Yeni oyun" ile başla.</p>';
+  } catch(e){ $("l-items").innerHTML = `<p class="small">Liste alınamadı: ${esc(e.message)}</p>`; if (!sess) edView("auth"); }
+}
+function openForm(id, data){
+  curId = id; draft = normalize(data); draft.title = (data && data.title) || "";
+  edDirty = false; edView("form"); edRender();
+  $("e-title").value = draft.title;
+  edStatus(id ? "Link: " + gameLink(id) : "Yeni oyun. Kaydet'e basınca linki oluşur.");
+}
+let keyMode = false, curKey = null;
+async function rpc(fn, args){
+  const r = await sbFetch(`/rest/v1/rpc/${fn}`, {method: "POST", headers: {apikey: SB.key, "Content-Type": "application/json"}, body: JSON.stringify(args)});
+  const t = await r.text(); const j = t ? JSON.parse(t) : null;
+  if (!r.ok) throw new Error((j && j.message) || ("Hata " + r.status));
+  return j;
+}
+const editLink = (id, key) => `${location.origin}${location.pathname}#duzenle=${encodeURIComponent(id)}.${key}`;
+function keyLinks(){
+  if (!curId || !curKey){ $("e-links").classList.add("hide"); return; }
+  $("k-play").textContent = gameLink(curId);
+  $("e-links").classList.remove("hide");
+  try { const m = JSON.parse(localStorage.getItem("ser-mine") || "{}"); m[curId] = curKey; localStorage.setItem("ser-mine", JSON.stringify(m)); } catch(e){}
+}
+function keyForm(id, key, data){
+  keyMode = true; curKey = key;
+  for (const x of ["e-back","e-save","e-try","e-imp"]) $(x).classList.add("hide");
+  $("e-auth").classList.add("hide"); $("e-list").classList.add("hide");
+  openForm(id, data); keyLinks();
+  if (!id) edStatus("Kendi adını, sorularını ve hediyeleri yaz, sonra Kaydet'e bas.");
+  $("e-cloud").textContent = "Kaydet";
+}
+async function keyRoute(){
+  show("edit");
+  const h = location.hash;
+  if (h === "#yeni"){
+    if (keyMode && !curId && draft && !$("e-form").classList.contains("hide")) return;
+    const d = normalize(null); d.creator = ""; d.win = 0;
+    keyForm(null, null, d); return;
+  }
+  const m = h.match(/^#duzenle=([^.]+)\.([0-9a-f]+)$/);
+  if (!m){ edStatus("Düzenleme linki hatalı."); return; }
+  const id = decodeURIComponent(m[1]);
+  if (keyMode && curId === id && curKey === m[2] && draft) return;
+  edView("form"); edStatus("Açılıyor...");
+  try {
+    const r = await rpc("get_quiz_for_edit", {p_id: id, p_key: m[2]});
+    if (!r) throw new Error("Bu düzenleme linki geçersiz.");
+    keyForm(id, m[2], Object.assign({}, r.data, {title: r.title}));
+  } catch(e){ edStatus(e.message); }
+}
+async function cloudSave(){
+  if (keyMode) return keySave();
+  edCollect(); draft.title = $("e-title").value.trim();
+  const err = valid(draft); if (err){ edStatus(err); return; }
+  const data = Object.assign({}, draft, {music: "", locked: false});
+  edStatus("Kaydediliyor...");
+  try {
+    if (curId){
+      await api(`quizzes?id=eq.${encodeURIComponent(curId)}`, {method: "PATCH", body: JSON.stringify({title: draft.title, data, updated_at: new Date().toISOString()})});
+    } else {
+      const r = await api("quizzes", {method: "POST", headers: {Prefer: "return=representation"}, body: JSON.stringify({title: draft.title, data})});
+      curId = r[0].id;
+    }
+    edDirty = false;
+    edStatus("Kaydedildi. Link: " + gameLink(curId));
+  } catch(e){ edStatus("Kaydedilemedi: " + e.message); }
+}
+async function keySave(){
+  if (!$("e-creator").value.trim()){ edStatus("Önce adını yaz (oyunda senin adın görünecek)."); $("e-creator").focus(); return; }
+  edCollect(); draft.title = $("e-title").value.trim();
+  const err = valid(draft); if (err){ edStatus(err); return; }
+  const data = Object.assign({}, draft, {music: "", locked: false}); delete data.title;
+  edStatus("Kaydediliyor...");
+  try {
+    if (curId){
+      const ok = await rpc("save_quiz", {p_id: curId, p_key: curKey, p_title: draft.title, p_data: data});
+      if (!ok) throw new Error("Düzenleme linki geçersiz.");
+    } else {
+      const r = await rpc("create_quiz", {p_title: draft.title, p_data: data});
+      curId = r[0].id; curKey = r[0].edit_key;
+      history.replaceState(null, "", editLink(curId, curKey));
+    }
+    edDirty = false; keyLinks();
+    edStatus("Kaydedildi. Oyun linkin aşağıda.");
+  } catch(e){ edStatus("Kaydedilemedi: " + e.message); }
+}
+async function copyText(t, el){
+  try { await navigator.clipboard.writeText(t); el.textContent = "Link kopyalandı: " + t; }
+  catch(e){ el.textContent = t; }
+}
+if (online){
+  $("e-cloud").classList.remove("hide"); $("e-back").classList.remove("hide"); $("e-titlebox").classList.remove("hide");
+  $("e-musicbox").classList.add("hide");
+  $("e-save").className = "ghost"; $("e-save").textContent = "Yedek dosya indir";
+  $("e-intro").textContent = "Soruları, şıkları, hediyeleri ve şarkıları yaz, sonra Kaydet'e bas. Oyuncuya Oyunlarım listesindeki linki gönder; sonradan yaptığın değişiklikler aynı linkte hemen görünür.";
+  $("e-intro").nextElementSibling.classList.add("hide");
+  $("a-go").addEventListener("click", async () => {
+    $("a-stat").textContent = "Giriş yapılıyor...";
+    try { await auth("password", {email: $("a-mail").value.trim(), password: $("a-pass").value}); $("a-pass").value = ""; $("a-stat").textContent = ""; loadList(); }
+    catch(e){ $("a-stat").textContent = e.message === "Invalid login credentials" ? "E-posta veya şifre yanlış." : e.message; }
+  });
+  $("a-pass").addEventListener("keydown", e => { if (e.key === "Enter") $("a-go").click(); });
+  $("l-out").addEventListener("click", () => { saveSess(null); edView("auth"); });
+  $("l-new").addEventListener("click", () => openForm(null, null));
+  $("e-back").addEventListener("click", () => loadList());
+  $("e-cloud").addEventListener("click", cloudSave);
+  $("k-cplay").addEventListener("click", () => copyText(gameLink(curId), $("k-stat")));
+  $("mkbox").classList.remove("hide");
+  $("l-items").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const id = b.closest(".litem").dataset.id, act = b.dataset.act;
+    if (act === "link") return copyText(gameLink(id), $("l-stat"));
+    if (act === "del"){
+      if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Emin misin? Tekrar bas"; return; }
+      try { await api(`quizzes?id=eq.${encodeURIComponent(id)}`, {method: "DELETE"}); loadList(); } catch(err){ $("l-stat").textContent = "Silinemedi: " + err.message; }
+      return;
+    }
+    if (act === "edit"){
+      $("l-stat").textContent = "Açılıyor...";
+      try { const r = await api(`quizzes?id=eq.${encodeURIComponent(id)}&select=title,data`); $("l-stat").textContent = ""; openForm(id, Object.assign({}, r[0].data, {title: r[0].title})); }
+      catch(err){ $("l-stat").textContent = "Açılamadı: " + err.message; }
+    }
+  });
+}
+async function loadOnline(id){
+  $("start").disabled = true; $("nq").textContent = "Oyun yükleniyor...";
+  try {
+    const r = await sbFetch(`/rest/v1/quizzes?id=eq.${encodeURIComponent(id)}&select=data`, {headers: {apikey: SB.key}});
+    const j = await r.json();
+    if (!r.ok || !j.length) throw 0;
+    quiz = normalize(j[0].data); source = "online";
+    renderIntro();
+  } catch(e){
+    if (id === SB.home && EMB){ quiz = normalize(EMB); source = "embed"; renderIntro(); $("start").disabled = false; return; }
+    $("nq").textContent = "Bu oyun bulunamadı. Linki kontrol et."; return;
+  }
+  $("start").disabled = false;
+}
+
+function route(){
+  if (online){
+    if (location.hash === "#yeni" || location.hash.startsWith("#duzenle=")){ keyRoute(); return; }
+    if (location.hash === "#hazirla"){
+      if (keyMode){ keyMode = false; curKey = null; curId = null; draft = null; $("e-links").classList.add("hide"); for (const x of ["e-back","e-save","e-try","e-imp"]) $(x).classList.remove("hide"); $("e-cloud").textContent = "Kaydet"; }
+      show("edit");
+      if (st.screen === "edit" && !$("e-form").classList.contains("hide") && draft) return;
+      sess ? loadList() : edView("auth");
+    } else if (st.screen === "edit"){ show("intro"); renderIntro(); }
+    return;
+  }
+  if (!locked && location.hash !== "#oyna"){
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem("agac-quiz-draft")); } catch(e){}
+    draft = normalize(local || quiz);
+    if (!draft.music) idb("get").then(m => { if (m && draft && !draft.music){ draft.music = m; mstat(); } });
+    edDirty = false; show("edit"); edRender();
+  } else if (st.screen === "edit"){ show("intro"); renderIntro(); }
+}
+addEventListener("hashchange", route);
+
+/* ---------- boot ---------- */
+let EMB = null;
+try { EMB = JSON.parse($("quizdata").textContent); } catch(e){}
+if (EMB){ quiz = normalize(EMB); source = "embed"; locked = !!EMB.locked; }
+if (locked) $("edit").remove(); else if (!(SB.url && SB.key)) $("backed").classList.remove("hide");
+renderIntro();
+route();
+const QID = new URLSearchParams(location.search).get("q") || SB.home;
+if (online && QID) loadOnline(QID);
+}
+</script>
+</body>
+</html>
